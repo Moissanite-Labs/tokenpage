@@ -19,11 +19,25 @@ A DOS code page was the table that mapped bytes to characters. A tokenizer is th
 
 See [CHARTER.md](CHARTER.md) for scope, questions and success criteria.
 
+## `tokenpage_ple`: Linguistic Code-Pages, Virtual-Page PLE Layout & `SLQW4PLE` ABI
+
+The `tokenpage_ple` package extends logical script/domain code-pages onto physical OS `4 KiB` / `64 KiB` virtual memory pages for large Per-Layer Embedding (`PLE`) lookup tables, targeting `Qwen/Qwen4-35B-A3B` (`248,320` vocabulary, `38.15 GiB` Layer-2 n-gram PLE):
+
+- **`tokenpage_ple/linguistic_grouping.py`**: Deterministic cross-script `7`-code-page partition and morphological clustering (`80.79%` of real Qwen4 tokens in `35,068` multi-token clusters, with Arabic pointed vs. dotless *rasm* homography audit showing `22.80%` dotless collision).
+- **`tokenpage_ple/paging.py`**: Bijective `L0`/`L1`/`L2_pure`/`L2_plus` unigram permutations and N-Gram-Major `TokenPage` block packing (`10.03x-14.28x` `4 KiB` page reduction on calibration-covered n-grams).
+- **`tokenpage_ple/slqw4ple.py`**: Shared 64-bit `SLQW4PLE` descriptor & 128-byte aligned `PLEOptHeaderV4` binary ABI, closed-form `GL(128)^16` sensitivity whitening, exact `256`-point shifted `D4+(1/2)^4` spherical ball (`D^1=D^3=0`), auto-gated centroid-residual coding (`R^2_adj >= 0.30`), and exact RLE/entropy residual accounting.
+- **`scripts/build_qwen4_clusters.py`** & **`scripts/diagnose_real_qwen4_ple.py`**: Standalone cluster extractor and streaming GPU diagnostic (`~60-150 s` on real `layers.1.ple` safetensors before quantization).
+
+See [docs/QWEN4_LINGUISTIC_PLE_TOKENPAGE.md](docs/QWEN4_LINGUISTIC_PLE_TOKENPAGE.md) for full methodology, real-tokenizer vs. synthetic-weight scope boundaries, and reproduction commands.
+
 ## Related
 
 - [abios](https://github.com/Moissanite-Labs/abios): the message protocol this work extends.
 - [nullmodem](https://github.com/Moissanite-Labs/nullmodem): agent communication below text, for models the harness controls.
+- [bayt-al-hikma](https://github.com/Foundation-0/bayt-al-hikma): Arabic *rasm* and morphological clustering operators (Apache-2.0).
+- [siliqwen](https://github.com/Moissanite-Labs/siliqwen): `.slqw v4` quantization packer and runtime consuming the `SLQW4PLE` ABI (Apache-2.0).
+- [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B): upstream tokenizer and PLE architecture specification (Apache-2.0).
 
 ## License
 
-MIT
+MIT (with upstream Apache-2.0 attributions for `Qwen/Qwen4-35B-A3B` and `Foundation-0/bayt-al-hikma`).
